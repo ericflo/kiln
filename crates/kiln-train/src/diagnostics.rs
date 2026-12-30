@@ -320,7 +320,7 @@ pub fn build_snapshot(
     let diversity = rollout_diversity(rollouts);
     OpdDiagnosticSnapshot {
         step,
-        at: chrono::Utc::now().to_rfc3339(),
+        at: kiln_eval::timestamp::now(),
         mean_kl,
         truncation_rate: trunc,
         repetition_rate: rep,

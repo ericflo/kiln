@@ -175,7 +175,7 @@ pub struct EvalJobInfo {
 
 impl EvalJobInfo {
     /// Construct a freshly-queued job info. Centralizes the `Instant::now()`
-    /// and `chrono::Utc::now()` plumbing plus the default state so submission
+    /// and `kiln_eval::timestamp::now()` plumbing plus the default state so submission
     /// sites only have to specify what's actually distinct about the job.
     pub fn queued(
         job_id: String,
@@ -200,7 +200,7 @@ impl EvalJobInfo {
             headline_accuracy: None,
             error: None,
             source_training_job_id,
-            submitted_at_iso: chrono::Utc::now().to_rfc3339(),
+            submitted_at_iso: kiln_eval::timestamp::now(),
             started_at_iso: None,
             finished_at_iso: None,
             submitted_at: std::time::Instant::now(),

@@ -77,7 +77,7 @@ fn make_state_with_dir() -> (AppState, tempfile::TempDir) {
 /// corpus resolution and exercise the gate under test (queue cap / mock
 /// mode) instead of the missing-index 400.
 fn seed_trace_index(state: &AppState) {
-    let now = chrono::Utc::now().to_rfc3339();
+    let now = kiln_eval::timestamp::now();
     let trace = kiln_server::api::agent_traces::AgentTrace {
         id: "session-a".into(),
         working_dir: "/home/user/proj".into(),

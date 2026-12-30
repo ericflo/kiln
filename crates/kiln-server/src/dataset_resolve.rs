@@ -237,10 +237,10 @@ fn trace_within_ms(trace: &AgentTrace, now_unix_ms: i64, window_ms: i64) -> bool
     let Some(ts) = trace.last_event_at.as_deref() else {
         return false;
     };
-    let Ok(parsed) = chrono::DateTime::parse_from_rfc3339(ts) else {
+    let Ok(parsed) = kiln_eval::timestamp::parse_millis(ts) else {
         return false;
     };
-    let age_ms = now_unix_ms.saturating_sub(parsed.timestamp_millis());
+    let age_ms = now_unix_ms.saturating_sub(parsed);
     (0..=window_ms).contains(&age_ms)
 }
 
@@ -439,9 +439,7 @@ mod tests {
     const NOW_MS: i64 = 1_780_000_000_000; // 2026-06-08-ish
 
     fn rfc3339_ms_ago(ms: i64) -> String {
-        chrono::DateTime::from_timestamp_millis(NOW_MS - ms)
-            .unwrap()
-            .to_rfc3339()
+        kiln_eval::timestamp::from_millis(NOW_MS - ms).unwrap()
     }
 
     #[test]

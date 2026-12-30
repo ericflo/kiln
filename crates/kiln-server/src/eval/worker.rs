@@ -175,7 +175,7 @@ async fn run_one_job_with_generator(
                 return;
             }
             job.state = EvalJobState::Running;
-            job.started_at_iso = Some(chrono::Utc::now().to_rfc3339());
+            job.started_at_iso = Some(kiln_eval::timestamp::now());
             job.cancel_flag = Some(cancel_flag.clone());
         } else {
             tracing::warn!(job_id = %job_id, "eval job not found in tracking map");
@@ -220,7 +220,7 @@ async fn run_one_job_with_generator(
         Err(error) => Err(error),
     };
 
-    let now_iso = chrono::Utc::now().to_rfc3339();
+    let now_iso = kiln_eval::timestamp::now();
     let now_instant = std::time::Instant::now();
 
     let was_cancelled = cancel_flag.load(std::sync::atomic::Ordering::Relaxed);
@@ -305,7 +305,7 @@ async fn run_one_job_with_generator(
                 "headline_accuracy": snapshot.headline_accuracy,
                 "gate_verdict": gate_verdict,
                 "error": snapshot.error,
-                "timestamp": chrono::Utc::now().to_rfc3339(),
+                "timestamp": kiln_eval::timestamp::now(),
             });
             crate::training_queue::fire_webhook_json(url.clone(), event);
         }

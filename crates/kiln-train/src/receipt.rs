@@ -227,7 +227,7 @@ impl AdapterReceipt {
         Self {
             schema_version: RECEIPT_SCHEMA_VERSION,
             adapter: adapter.into(),
-            produced_at: chrono::Utc::now().to_rfc3339(),
+            produced_at: kiln_eval::timestamp::now(),
             kiln_version: env!("CARGO_PKG_VERSION").to_string(),
             kernel_versions,
             seed,

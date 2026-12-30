@@ -107,7 +107,7 @@ async fn main() -> Result<()> {
         .timeout(Duration::from_secs(args.timeout_secs))
         .connect_timeout(Duration::from_secs(10))
         .build()?;
-    let started_at = chrono::Utc::now();
+    let started_at = std::time::Instant::now();
     let effective_seed = args
         .seed
         .or(suite.generation.seed)
@@ -169,7 +169,7 @@ async fn run_model(
     api_key: Option<&str>,
     extra_body: Option<&Value>,
 ) -> Result<SuiteResult> {
-    let run_started = chrono::Utc::now();
+    let run_started = kiln_eval::timestamp::now();
     let run_clock = Instant::now();
     let mut outcomes = Vec::new();
     let mut weights = BTreeMap::new();
@@ -280,8 +280,8 @@ async fn run_model(
         metrics,
         outcomes,
         aggregated_outcomes,
-        started_at: run_started.to_rfc3339(),
-        finished_at: chrono::Utc::now().to_rfc3339(),
+        started_at: run_started,
+        finished_at: kiln_eval::timestamp::now(),
         suite_hash: suite_hash(suite)?,
         effective_generation_hash: String::new(),
         replay_record: None,
@@ -686,10 +686,10 @@ fn suite_hash(suite: &EvalSuite) -> Result<String> {
     Ok(out)
 }
 
-fn print_summary(result: &EvalResult, started_at: chrono::DateTime<chrono::Utc>) {
+fn print_summary(result: &EvalResult, started_at: std::time::Instant) {
     println!(
         "trace-api-eval completed in {:.2}s",
-        (chrono::Utc::now() - started_at).num_milliseconds() as f64 / 1000.0
+        started_at.elapsed().as_secs_f64()
     );
     for run in &result.runs {
         let ci = &run.metrics.accuracy_confidence_interval;

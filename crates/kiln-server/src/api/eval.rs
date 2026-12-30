@@ -1170,7 +1170,7 @@ async fn append_judgment(
         winner: body.winner,
         note: body.note,
         tags: body.tags,
-        submitted_at: chrono::Utc::now().to_rfc3339(),
+        submitted_at: kiln_eval::timestamp::now(),
     };
     let m = store.append(&name, &row).map_err(|e| match e {
         crate::eval::JudgmentError::NotFound(_) => ApiError::judgment_not_found(&name),

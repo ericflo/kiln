@@ -32,6 +32,7 @@ pub mod result;
 pub mod scorers;
 pub mod suite;
 pub mod synthesis;
+pub mod timestamp;
 pub mod trajectory;
 
 pub use builtin::{

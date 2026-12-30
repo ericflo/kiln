@@ -1068,7 +1068,7 @@ impl TrainReceipt {
             !self.adapter_name.trim().is_empty(),
             "train-receipt adapter_name must not be empty"
         );
-        chrono::DateTime::parse_from_rfc3339(&self.produced_at)
+        kiln_eval::timestamp::parse_millis(&self.produced_at)
             .context("train-receipt produced_at must be an RFC3339 timestamp")?;
         match self.status {
             TrainReceiptStatus::Success => {
@@ -1107,7 +1107,7 @@ impl TrainReceipt {
             schema_version: TRAIN_RECEIPT_SCHEMA_VERSION,
             receipt_type: "kiln_train_receipt".to_string(),
             adapter_name: adapter_name.into(),
-            produced_at: chrono::Utc::now().to_rfc3339(),
+            produced_at: kiln_eval::timestamp::now(),
             status: TrainReceiptStatus::Success,
             failure_reason: None,
             failure_message: None,

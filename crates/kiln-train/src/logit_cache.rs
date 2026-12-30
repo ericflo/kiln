@@ -592,7 +592,7 @@ impl<Inner: LogitSource + std::fmt::Debug> LogitSource for CachedLogitSource<Inn
             };
             validate_topk_logprobs_batch(&caps, tokens, &miss_positions, requested_k, &batch)?;
 
-            let produced_at = chrono::Utc::now().to_rfc3339();
+            let produced_at = kiln_eval::timestamp::now();
             for (miss_index, &position) in miss_positions.iter().enumerate() {
                 let start = miss_index * requested_k;
                 let end = start + requested_k;
@@ -726,7 +726,7 @@ fn identity_caps(identity: &TeacherIdentityV1) -> LogitSourceCaps {
 
 fn validate_timestamp(value: &str) -> Result<()> {
     anyhow::ensure!(!value.is_empty(), "produced_at must not be empty");
-    chrono::DateTime::parse_from_rfc3339(value)
+    kiln_eval::timestamp::parse_millis(value)
         .with_context(|| format!("produced_at {value:?} is not RFC 3339"))?;
     Ok(())
 }

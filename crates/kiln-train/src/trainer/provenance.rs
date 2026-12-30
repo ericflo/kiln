@@ -88,7 +88,7 @@ pub fn open_replay_state_to(
 ) -> Result<(ReplayState, u64)> {
     let seed = config_seed.unwrap_or_else(rand::random);
     let kiln_commit = replay::kiln_commit();
-    let submitted_at = chrono::Utc::now().to_rfc3339();
+    let submitted_at = kiln_eval::timestamp::now();
     let request = RequestRecord {
         request_id: ctx.request_id.clone(),
         kind: ctx.kind,

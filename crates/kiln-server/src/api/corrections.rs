@@ -168,7 +168,7 @@ impl CorrectionsStore {
                 }
                 None => {
                     if row.created_at.is_empty() {
-                        row.created_at = chrono::Utc::now().to_rfc3339();
+                        row.created_at = kiln_eval::timestamp::now();
                     }
                     rows.insert(0, row.clone());
                 }
@@ -323,7 +323,7 @@ impl CorrectionsStore {
     /// job COMPLETION (not submission), so failed jobs leave the basket
     /// intact. Returns how many rows flipped.
     pub fn mark_trained_into(&self, request_ids: &[String], adapter: &str) -> usize {
-        let now = chrono::Utc::now().to_rfc3339();
+        let now = kiln_eval::timestamp::now();
         match self.locked_mutate(|rows| {
             let mut marked = 0usize;
             for row in rows.iter_mut() {

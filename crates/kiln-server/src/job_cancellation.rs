@@ -93,7 +93,7 @@ pub(crate) fn request_eval_job_cancellation(
         Some(EvalJobState::Queued) => {
             if let Some(job) = state.eval_jobs.write().unwrap().get_mut(job_id) {
                 job.state = EvalJobState::Cancelled;
-                job.finished_at_iso = Some(chrono::Utc::now().to_rfc3339());
+                job.finished_at_iso = Some(kiln_eval::timestamp::now());
                 job.finished_at = Some(std::time::Instant::now());
             }
             Ok(Some(EvalCancellation::Cancelled {

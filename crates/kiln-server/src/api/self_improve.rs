@@ -626,7 +626,7 @@ mod tests {
     use kiln_train::trajectory::{TurnKind, TurnSegment};
 
     fn seeded_trace_index(dir: &std::path::Path) {
-        let now = chrono::Utc::now().to_rfc3339();
+        let now = kiln_eval::timestamp::now();
         let trace = crate::api::agent_traces::AgentTrace {
             id: "session-a".into(),
             working_dir: "/home/user/proj".into(),

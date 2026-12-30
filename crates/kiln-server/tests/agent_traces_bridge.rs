@@ -102,7 +102,7 @@ async fn register_fixture_teacher(app: &axum::Router, alias: &str) {
 
 /// A fresh, successful trace with a real prompt scaffold and two actions.
 fn recent_successful_trace(id: &str) -> AgentTrace {
-    let now = chrono::Utc::now();
+    let now = kiln_eval::timestamp::now();
     AgentTrace {
         id: id.to_string(),
         working_dir: "/home/user/proj".to_string(),
@@ -113,8 +113,8 @@ fn recent_successful_trace(id: &str) -> AgentTrace {
             user_edited_agent_files: Vec::new(),
             has_followup_attempt: Some(false),
         },
-        first_event_at: Some(now.to_rfc3339()),
-        last_event_at: Some(now.to_rfc3339()),
+        first_event_at: Some(now.clone()),
+        last_event_at: Some(now),
         forked: false,
         parent_id: None,
         tool_manifest_sha: None,

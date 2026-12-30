@@ -155,7 +155,7 @@ impl DatasetRegistry {
         let result = (|| {
             let path = dir.join(DATA_FILENAME);
             write_bytes_atomic(&path, jsonl_bytes)?;
-            let now = chrono::Utc::now().to_rfc3339();
+            let now = kiln_eval::timestamp::now();
             self.rebuild_artifacts(
                 name,
                 format,
@@ -214,7 +214,7 @@ impl DatasetRegistry {
             manifest.format,
             manifest.description,
             manifest.created_at,
-            chrono::Utc::now().to_rfc3339(),
+            kiln_eval::timestamp::now(),
             manifest.split_config,
         )
     }
@@ -266,7 +266,7 @@ impl DatasetRegistry {
             manifest.format,
             manifest.description,
             manifest.created_at,
-            chrono::Utc::now().to_rfc3339(),
+            kiln_eval::timestamp::now(),
             manifest.split_config,
         )
     }
@@ -322,7 +322,7 @@ impl DatasetRegistry {
                 manifest.format,
                 manifest.description,
                 manifest.created_at,
-                chrono::Utc::now().to_rfc3339(),
+                kiln_eval::timestamp::now(),
                 manifest.split_config,
             );
         }
@@ -381,7 +381,7 @@ impl DatasetRegistry {
             manifest.format,
             manifest.description,
             manifest.created_at,
-            chrono::Utc::now().to_rfc3339(),
+            kiln_eval::timestamp::now(),
             config,
         )?;
         debug_assert_eq!(updated.schema_version, DATASET_MANIFEST_SCHEMA_VERSION);

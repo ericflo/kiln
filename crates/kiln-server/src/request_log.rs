@@ -402,7 +402,7 @@ pub async fn tap(State(state): State<AppState>, req: Request<Body>, next: Next) 
         };
         let (response_value, response_truncated) = capture_json(&bytes, max_capture);
         logger.log(RequestLogEntry {
-            ts: chrono::Utc::now().to_rfc3339(),
+            ts: kiln_eval::timestamp::now(),
             route,
             status,
             duration_ms: started.elapsed().as_millis() as u64,
@@ -507,7 +507,7 @@ impl SseTapCtx {
         let finished = self.finished || sse_saw_done(&self.buf);
         let response = reassemble_sse(&self.buf);
         self.logger.log(RequestLogEntry {
-            ts: chrono::Utc::now().to_rfc3339(),
+            ts: kiln_eval::timestamp::now(),
             route: std::mem::take(&mut self.ts_route),
             status: self.status,
             duration_ms: self.started.elapsed().as_millis() as u64,
@@ -734,7 +734,7 @@ mod tests {
 
     fn entry(route: &str, payload_size: usize) -> RequestLogEntry {
         RequestLogEntry {
-            ts: chrono::Utc::now().to_rfc3339(),
+            ts: kiln_eval::timestamp::now(),
             route: route.into(),
             status: 200,
             duration_ms: 5,

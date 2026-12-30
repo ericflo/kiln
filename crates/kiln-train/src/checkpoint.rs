@@ -13,7 +13,6 @@ use std::io::{Read, Write};
 use std::path::{Component, Path, PathBuf};
 
 use anyhow::{Context, Result, bail, ensure};
-use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -332,7 +331,7 @@ impl TrainingCheckpointManifest {
             checkpoint_id: checkpoint_id.into(),
             training_kind,
             adapter_name: adapter_name.into(),
-            created_at: Utc::now().to_rfc3339(),
+            created_at: kiln_eval::timestamp::now(),
             effective_config,
             precision_policy,
             progress,
@@ -360,7 +359,7 @@ impl TrainingCheckpointManifest {
         );
         validate_identifier("checkpoint_id", &self.checkpoint_id)?;
         validate_identifier("adapter_name", &self.adapter_name)?;
-        chrono::DateTime::parse_from_rfc3339(&self.created_at)
+        kiln_eval::timestamp::parse_millis(&self.created_at)
             .context("training checkpoint created_at must be RFC 3339")?;
         ensure!(
             self.effective_config.is_object(),

@@ -4144,7 +4144,7 @@ fn reject_queued_training_job(
                     adapter_name,
                     adapter_path: None,
                     error: Some(detail.clone()),
-                    timestamp: chrono::Utc::now().to_rfc3339(),
+                    timestamp: kiln_eval::timestamp::now(),
                 },
             );
         }
@@ -5017,7 +5017,7 @@ fn execute_job(state: AppState, mut entry: QueueEntry) {
                     adapter_name: adapter_name.clone(),
                     adapter_path: Some(path_str.clone()),
                     error: None,
-                    timestamp: chrono::Utc::now().to_rfc3339(),
+                    timestamp: kiln_eval::timestamp::now(),
                 };
                 fire_completion_webhook(url.clone(), event);
             }
@@ -5175,7 +5175,7 @@ fn execute_job(state: AppState, mut entry: QueueEntry) {
                     adapter_name: adapter_name.clone(),
                     adapter_path: None,
                     error: Some(error_msg),
-                    timestamp: chrono::Utc::now().to_rfc3339(),
+                    timestamp: kiln_eval::timestamp::now(),
                 };
                 fire_completion_webhook(url.clone(), event);
             }

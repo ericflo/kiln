@@ -127,7 +127,7 @@ tokio-tungstenite = { version = "0.29", default-features = false, features = [
 uuid = { version = "1", features = ["v4", "serde"] }
 
 # Time
-chrono = { version = "0.4", features = ["serde"] }
+time = { version = "0.3.55", features = ["formatting", "parsing"] }
 
 # Tokenization
 tokenizers = { version = "0.23", features = ["http"] }

@@ -81,7 +81,7 @@ async fn worker_runs_inline_suite_with_mock_generator() {
 
     // Register in tracking map.
     let job_id = "test-job".to_string();
-    let now_iso = chrono::Utc::now().to_rfc3339();
+    let now_iso = kiln_eval::timestamp::now();
     let now_instant = std::time::Instant::now();
     state.eval_jobs.write().unwrap().insert(
         job_id.clone(),

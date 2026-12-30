@@ -203,7 +203,7 @@ async fn run_suite_inner(
     cancelled: Arc<std::sync::atomic::AtomicBool>,
     judge_runner: Arc<dyn JudgeRunner>,
 ) -> Result<SuiteResult, EvalExecutionError> {
-    let started_at = chrono::Utc::now();
+    let started_at = kiln_eval::timestamp::now();
     let start_instant = Instant::now();
 
     let mut outcomes: Vec<ExampleOutcome> = Vec::new();
@@ -584,7 +584,7 @@ async fn run_suite_inner(
         &schema_violations_by_outcome,
         elapsed,
     );
-    let finished_at = chrono::Utc::now();
+    let finished_at = kiln_eval::timestamp::now();
     let replay_record = kiln_eval::EvalReplayRecordV1::new(
         suite.clone(),
         generation_override.cloned(),
@@ -605,8 +605,8 @@ async fn run_suite_inner(
         metrics,
         outcomes,
         aggregated_outcomes,
-        started_at: started_at.to_rfc3339(),
-        finished_at: finished_at.to_rfc3339(),
+        started_at,
+        finished_at,
         suite_hash,
         effective_generation_hash,
         replay_record: Some(replay_record),

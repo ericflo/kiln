@@ -132,7 +132,7 @@ impl JudgmentStore {
             return Err(JudgmentError::AlreadyExists(name.to_string()));
         }
         std::fs::create_dir_all(&dir).map_err(|e| JudgmentError::Io(format!("{e}")))?;
-        let now = chrono::Utc::now().to_rfc3339();
+        let now = kiln_eval::timestamp::now();
         // Touch the data file.
         std::fs::write(dir.join("judgments.jsonl"), "")
             .map_err(|e| JudgmentError::Io(format!("{e}")))?;
@@ -167,7 +167,7 @@ impl JudgmentStore {
             .map_err(|e| JudgmentError::Io(format!("{e}")))?;
         let mut manifest = self.load_manifest(name)?;
         manifest.num_rows += 1;
-        manifest.updated_at = chrono::Utc::now().to_rfc3339();
+        manifest.updated_at = kiln_eval::timestamp::now();
         let key = match row.winner {
             JudgmentWinner::A => "a",
             JudgmentWinner::B => "b",
@@ -220,7 +220,7 @@ impl JudgmentStore {
         }
         let mut manifest = self.load_manifest(name)?;
         manifest.num_rows = manifest.num_rows.saturating_sub(removed as u64);
-        manifest.updated_at = chrono::Utc::now().to_rfc3339();
+        manifest.updated_at = kiln_eval::timestamp::now();
         self.write_manifest(name, &manifest)?;
         Ok(manifest)
     }
@@ -428,7 +428,7 @@ pub fn compile_judgments_to_sft(
     // Record the split so validation can detect train/validation overlap.
     if let Ok(mut manifest) = judgments.load_manifest(name) {
         manifest.last_compiled_split = Some(split as u64);
-        manifest.last_compiled_at = Some(chrono::Utc::now().to_rfc3339());
+        manifest.last_compiled_at = Some(kiln_eval::timestamp::now());
         let _ = judgments.write_manifest(name, &manifest);
     }
     Ok((compiled_rows, split as u64))
@@ -580,7 +580,7 @@ mod tests {
             winner,
             note: Some("A is clearer".into()),
             tags: vec!["prose".into()],
-            submitted_at: chrono::Utc::now().to_rfc3339(),
+            submitted_at: kiln_eval::timestamp::now(),
         }
     }
 
