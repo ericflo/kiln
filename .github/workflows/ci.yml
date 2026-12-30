@@ -57,7 +57,7 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' && (inputs.backend_build == 'all' || inputs.backend_build == 'metal') }}
     runs-on: macos-14
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install Rust stable
         # Use the rustup that's pre-installed on every GitHub-hosted runner
@@ -101,7 +101,7 @@ jobs:
     name: Linux / affected Rust packages
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           # Two commits cover the normal one-push iteration. The scope router
           # safely falls back to the full workspace if the event base is not
@@ -135,7 +135,7 @@ jobs:
 
       # Dependency policy can only change with manifests, the lockfile, or
       # deny.toml. Source-only pushes skip the downloader entirely.
-      - uses: EmbarkStudios/cargo-deny-action@bb137d7af7e4fb67e5f82a49c4fce4fad40782fe # v2.0.17
+      - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.0.17
         if: steps.scope.outputs.dependency_policy == 'true'
         with:
           command: check
@@ -198,7 +198,7 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' && (inputs.backend_build == 'all' || inputs.backend_build == 'vulkan') }}
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install Rust stable
         # Use the rustup that's pre-installed on every GitHub-hosted runner
@@ -245,7 +245,7 @@ jobs:
     # production backend.
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Free disk space for the CUDA toolkit
         run: |
@@ -301,7 +301,7 @@ jobs:
     # gfx1151 runner; this job needs no GPU.
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Free disk space for the ROCm toolchain
         # GitHub-hosted runners ship ~14 GB free on /; the ROCm HIP SDK needs

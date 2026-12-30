@@ -10,7 +10,7 @@ jobs:
     name: Portable qualification evidence
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: python3 scripts/check_runtime_env_contract.py --check
       - run: python3 scripts/check_source_parsing_tests.py
       - name: Validate tooling and receipts

@@ -36,7 +36,7 @@ jobs:
     name: macOS / aarch64 / Metal
     runs-on: macos-14
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install Rust stable
         run: |
@@ -191,7 +191,7 @@ jobs:
           docker-images: false
           swap-storage: true
 
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install Rust stable
         run: |
@@ -212,7 +212,7 @@ jobs:
         # `cuda-`, so those two have to be listed under
         # `non-cuda-sub-packages` (Linux-only input) which skips the prefix
         # but still appends `-12-4`.
-        uses: Jimver/cuda-toolkit@v0.2.35
+        uses: Jimver/cuda-toolkit@v0.2.36
         id: cuda-toolkit
         with:
           cuda: '12.4.1'
@@ -282,7 +282,7 @@ jobs:
     name: Linux / x86_64 / Vulkan
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install Rust stable
         run: |
@@ -361,7 +361,7 @@ jobs:
       ROCM_PATH: /opt/rocm
       KILN_ROCM_ARCHS: 'gfx90a;gfx942;gfx1100;gfx1151'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Free disk space for the ROCm toolchain
         # GitHub-hosted runners ship ~14 GB free on /; the ROCm HIP SDK
@@ -473,7 +473,7 @@ jobs:
       # `msvcr*.dll` on end-user machines — a nice distribution win.
       RUSTFLAGS: '-C target-feature=+crt-static'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install Rust stable
         run: |
@@ -496,7 +496,7 @@ jobs:
         # Windows with this action; the working pattern is a full
         # `method: local` install. That's only ~3 GB extra on the runner
         # and we already have the disk headroom.
-        uses: Jimver/cuda-toolkit@v0.2.35
+        uses: Jimver/cuda-toolkit@v0.2.36
         id: cuda-toolkit
         with:
           cuda: '12.4.1'
@@ -641,7 +641,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Upload third-party license attribution
         env:
