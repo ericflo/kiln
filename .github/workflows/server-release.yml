@@ -36,7 +36,7 @@ jobs:
     name: macOS / aarch64 / Metal
     runs-on: macos-14
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install Rust stable
         run: |
@@ -46,7 +46,7 @@ jobs:
           rustc --version
 
       - name: Rust cache
-        uses: swatinem/rust-cache@v2
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           key: kiln-server-macos-metal
 
@@ -132,7 +132,7 @@ jobs:
 
       - name: Attest build provenance (macOS Metal tarball)
         if: startsWith(github.ref, 'refs/tags/kiln-v')
-        uses: actions/attest-build-provenance@v4
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-path: ${{ env.ARTIFACT }}
 
@@ -158,7 +158,7 @@ jobs:
 
       - name: Upload artifact (non-tag)
         if: "!startsWith(github.ref, 'refs/tags/kiln-v')"
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: kiln-macos-aarch64-metal-unsigned
           path: target/aarch64-apple-darwin/release/kiln
@@ -181,7 +181,7 @@ jobs:
         # default ~14 GB free on ubuntu-22.04 runners. Reclaim ~30 GB by
         # removing preinstalled toolchains we don't use (Android, .NET,
         # Haskell, CodeQL cache). Mirrors deploy/runpod/ runner hygiene.
-        uses: jlumbroso/free-disk-space@main
+        uses: jlumbroso/free-disk-space@cf1e78c50ca91e757bab3edc229027eebfc07871 # main
         with:
           tool-cache: true
           android: true
@@ -191,7 +191,7 @@ jobs:
           docker-images: false
           swap-storage: true
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install Rust stable
         run: |
@@ -212,7 +212,7 @@ jobs:
         # `cuda-`, so those two have to be listed under
         # `non-cuda-sub-packages` (Linux-only input) which skips the prefix
         # but still appends `-12-4`.
-        uses: Jimver/cuda-toolkit@v0.2.36
+        uses: Jimver/cuda-toolkit@b8bf9c6c28f8a92fbb04dcfcaee872e60c57462d # v0.2.36
         id: cuda-toolkit
         with:
           cuda: '12.4.1'
@@ -221,7 +221,7 @@ jobs:
           non-cuda-sub-packages: '["libcublas", "libcublas-dev", "libcurand", "libcurand-dev"]'
 
       - name: Rust cache
-        uses: swatinem/rust-cache@v2
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           key: kiln-server-linux-cuda
 
@@ -248,7 +248,7 @@ jobs:
 
       - name: Attest build provenance (Linux CUDA tarball)
         if: startsWith(github.ref, 'refs/tags/kiln-v')
-        uses: actions/attest-build-provenance@v4
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-path: ${{ env.ARTIFACT }}
 
@@ -272,7 +272,7 @@ jobs:
 
       - name: Upload artifact (non-tag)
         if: "!startsWith(github.ref, 'refs/tags/kiln-v')"
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: kiln-linux-x86_64-cuda124-unsigned
           path: target/x86_64-unknown-linux-gnu/release/kiln
@@ -282,7 +282,7 @@ jobs:
     name: Linux / x86_64 / Vulkan
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install Rust stable
         run: |
@@ -297,7 +297,7 @@ jobs:
           sudo apt-get install -y glslang-tools
 
       - name: Rust cache
-        uses: swatinem/rust-cache@v2
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           key: kiln-server-linux-vulkan
 
@@ -324,7 +324,7 @@ jobs:
 
       - name: Attest build provenance (Linux Vulkan tarball)
         if: startsWith(github.ref, 'refs/tags/kiln-v')
-        uses: actions/attest-build-provenance@v4
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-path: ${{ env.ARTIFACT }}
 
@@ -348,7 +348,7 @@ jobs:
 
       - name: Upload artifact (non-tag)
         if: "!startsWith(github.ref, 'refs/tags/kiln-v')"
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: kiln-linux-x86_64-vulkan-unsigned
           path: target/x86_64-unknown-linux-gnu/release/kiln
@@ -361,7 +361,7 @@ jobs:
       ROCM_PATH: /opt/rocm
       KILN_ROCM_ARCHS: 'gfx90a;gfx942;gfx1100;gfx1151'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Free disk space for the ROCm toolchain
         # GitHub-hosted runners ship ~14 GB free on /; the ROCm HIP SDK
@@ -396,7 +396,7 @@ jobs:
           df -h /
 
       - name: Rust cache
-        uses: swatinem/rust-cache@v2
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           key: kiln-server-linux-rocm
 
@@ -423,7 +423,7 @@ jobs:
 
       - name: Attest build provenance (Linux ROCm tarball)
         if: startsWith(github.ref, 'refs/tags/kiln-v')
-        uses: actions/attest-build-provenance@v4
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-path: ${{ env.ARTIFACT }}
 
@@ -447,7 +447,7 @@ jobs:
 
       - name: Upload artifact (non-tag)
         if: "!startsWith(github.ref, 'refs/tags/kiln-v')"
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: kiln-linux-x86_64-rocm724-unsigned
           path: target/x86_64-unknown-linux-gnu/release/kiln
@@ -473,7 +473,7 @@ jobs:
       # `msvcr*.dll` on end-user machines — a nice distribution win.
       RUSTFLAGS: '-C target-feature=+crt-static'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install Rust stable
         run: |
@@ -496,7 +496,7 @@ jobs:
         # Windows with this action; the working pattern is a full
         # `method: local` install. That's only ~3 GB extra on the runner
         # and we already have the disk headroom.
-        uses: Jimver/cuda-toolkit@v0.2.36
+        uses: Jimver/cuda-toolkit@b8bf9c6c28f8a92fbb04dcfcaee872e60c57462d # v0.2.36
         id: cuda-toolkit
         with:
           cuda: '12.4.1'
@@ -507,12 +507,12 @@ jobs:
         # shells out to MSVC's cl.exe for host-side code. Server 2022 has MSVC
         # installed but not on PATH by default; this action runs
         # vcvarsall.bat and exports the env vars to subsequent steps.
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
         with:
           arch: x64
 
       - name: Rust cache
-        uses: swatinem/rust-cache@v2
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           key: kiln-server-windows-cuda
 
@@ -601,7 +601,7 @@ jobs:
 
       - name: Attest build provenance (Windows CUDA zip)
         if: startsWith(github.ref, 'refs/tags/kiln-v')
-        uses: actions/attest-build-provenance@v4
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-path: ${{ env.ARTIFACT }}
 
@@ -627,7 +627,7 @@ jobs:
 
       - name: Upload artifact (non-tag)
         if: "!startsWith(github.ref, 'refs/tags/kiln-v')"
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: kiln-windows-x86_64-cuda124-unsigned
           path: target/x86_64-pc-windows-msvc/release/kiln.exe
@@ -641,7 +641,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Upload third-party license attribution
         env:

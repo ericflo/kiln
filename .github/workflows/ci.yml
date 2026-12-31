@@ -57,7 +57,7 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' && (inputs.backend_build == 'all' || inputs.backend_build == 'metal') }}
     runs-on: macos-14
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install Rust stable
         # Use the rustup that's pre-installed on every GitHub-hosted runner
@@ -71,7 +71,7 @@ jobs:
           rustc --version
 
       - name: Rust cache
-        uses: swatinem/rust-cache@v2
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
 
       - name: Fetch dependencies
         run: cargo fetch
@@ -101,7 +101,7 @@ jobs:
     name: Linux / affected Rust packages
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           # Two commits cover the normal one-push iteration. The scope router
           # safely falls back to the full workspace if the event base is not
@@ -152,7 +152,7 @@ jobs:
 
       - name: Rust cache
         if: steps.scope.outputs.run_tests == 'true'
-        uses: swatinem/rust-cache@v2
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
 
       - name: Test affected packages and reverse dependents
         if: steps.scope.outputs.run_tests == 'true'
@@ -198,7 +198,7 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' && (inputs.backend_build == 'all' || inputs.backend_build == 'vulkan') }}
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install Rust stable
         # Use the rustup that's pre-installed on every GitHub-hosted runner
@@ -217,7 +217,7 @@ jobs:
           sudo apt-get install -y glslang-tools mesa-vulkan-drivers vulkan-tools
 
       - name: Rust cache
-        uses: swatinem/rust-cache@v2
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
 
       - name: Fetch dependencies
         run: cargo fetch
@@ -245,7 +245,7 @@ jobs:
     # production backend.
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Free disk space for the CUDA toolkit
         run: |
@@ -275,7 +275,7 @@ jobs:
           df -h /
 
       - name: Rust cache
-        uses: swatinem/rust-cache@v2
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
 
       - name: Fetch dependencies
         run: cargo fetch
@@ -301,7 +301,7 @@ jobs:
     # gfx1151 runner; this job needs no GPU.
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Free disk space for the ROCm toolchain
         # GitHub-hosted runners ship ~14 GB free on /; the ROCm HIP SDK needs
@@ -339,7 +339,7 @@ jobs:
           df -h /
 
       - name: Rust cache
-        uses: swatinem/rust-cache@v2
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
 
       - name: Fetch dependencies
         run: cargo fetch
