@@ -1,0 +1,29 @@
+when:
+  - event: push
+    branch: main
+  - event: pull_request
+    branch: main
+
+steps:
+  - name: dependency-policy
+    image: localhost:32000/epsilon-ci-rust:main-20261231103742-d05bb8726fe6@sha256:f73d15e1fcbef28f3428ab10d12a7d3a82060d947d16b87753c1c794f305f941
+    commands:
+      - |-
+        set -eu
+        export HOME=/tmp/ci-home
+        mkdir -p "$HOME"
+        export CARGO_HOME=/tmp/cargo RUSTUP_TOOLCHAIN=1.99.1
+        sh scripts/check-dependency-policy.sh
+    backend_options:
+      kubernetes:
+        resources:
+          requests: {cpu: 150m, memory: 256Mi, ephemeral-storage: 256Mi}
+          limits: {cpu: "2", memory: 3Gi, ephemeral-storage: 5Gi}
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
+          fsGroup: 1000
+          seccompProfile: {type: RuntimeDefault}
+          allowPrivilegeEscalation: false
+          capabilities: {drop: [ALL]}
