@@ -57,7 +57,9 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' && (inputs.backend_build == 'all' || inputs.backend_build == 'metal') }}
     runs-on: macos-14
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install Rust stable
         # Use the rustup that's pre-installed on every GitHub-hosted runner
@@ -101,8 +103,9 @@ jobs:
     name: Linux / affected Rust packages
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           # Two commits cover the normal one-push iteration. The scope router
           # safely falls back to the full workspace if the event base is not
           # present (for example, a multi-commit push).
@@ -196,7 +199,9 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' && (inputs.backend_build == 'all' || inputs.backend_build == 'vulkan') }}
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install Rust stable
         # Use the rustup that's pre-installed on every GitHub-hosted runner
@@ -243,7 +248,9 @@ jobs:
     # production backend.
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Free disk space for the CUDA toolkit
         run: |
@@ -299,7 +306,9 @@ jobs:
     # gfx1151 runner; this job needs no GPU.
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Free disk space for the ROCm toolchain
         # GitHub-hosted runners ship ~14 GB free on /; the ROCm HIP SDK needs

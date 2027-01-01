@@ -23,20 +23,20 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  # Required by actions/attest-build-provenance to mint a signing certificate
-  # from Sigstore's Fulcio CA via OIDC and write the resulting attestation
-  # back to the repository's attestation store. See
-  # https://docs.github.com/actions/security-guides/using-artifact-attestations.
-  id-token: write
-  attestations: write
+  contents: read
 
 jobs:
   macos-metal:
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     name: macOS / aarch64 / Metal
     runs-on: macos-14
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install Rust stable
         run: |
@@ -45,10 +45,6 @@ jobs:
           rustup target add aarch64-apple-darwin
           rustc --version
 
-      - name: Rust cache
-        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-        with:
-          key: kiln-server-macos-metal
 
       - name: Build kiln (Metal)
         run: cargo build --release --locked --features metal --bin kiln --target aarch64-apple-darwin
@@ -158,13 +154,17 @@ jobs:
 
       - name: Upload artifact (non-tag)
         if: "!startsWith(github.ref, 'refs/tags/kiln-v')"
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: kiln-macos-aarch64-metal-unsigned
           path: target/aarch64-apple-darwin/release/kiln
           retention-days: 7
 
   linux-cuda:
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     name: Linux / x86_64 / CUDA 12.4
     runs-on: ubuntu-22.04
     # Restrict nvcc to the GPU architectures we actually target: Ampere
@@ -191,7 +191,9 @@ jobs:
           docker-images: false
           swap-storage: true
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install Rust stable
         run: |
@@ -220,10 +222,6 @@ jobs:
           sub-packages: '["nvcc", "cudart", "cudart-dev", "nvrtc", "nvrtc-dev", "cccl", "profiler-api"]'
           non-cuda-sub-packages: '["libcublas", "libcublas-dev", "libcurand", "libcurand-dev"]'
 
-      - name: Rust cache
-        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-        with:
-          key: kiln-server-linux-cuda
 
       - name: Build kiln (CUDA)
         run: cargo build --release --locked --features cuda --bin kiln --target x86_64-unknown-linux-gnu
@@ -272,17 +270,23 @@ jobs:
 
       - name: Upload artifact (non-tag)
         if: "!startsWith(github.ref, 'refs/tags/kiln-v')"
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: kiln-linux-x86_64-cuda124-unsigned
           path: target/x86_64-unknown-linux-gnu/release/kiln
           retention-days: 7
 
   linux-vulkan:
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     name: Linux / x86_64 / Vulkan
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install Rust stable
         run: |
@@ -296,10 +300,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y glslang-tools
 
-      - name: Rust cache
-        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-        with:
-          key: kiln-server-linux-vulkan
 
       - name: Build kiln (Vulkan)
         run: cargo build --release --locked --features vulkan --bin kiln --target x86_64-unknown-linux-gnu
@@ -348,20 +348,26 @@ jobs:
 
       - name: Upload artifact (non-tag)
         if: "!startsWith(github.ref, 'refs/tags/kiln-v')"
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: kiln-linux-x86_64-vulkan-unsigned
           path: target/x86_64-unknown-linux-gnu/release/kiln
           retention-days: 7
 
   linux-rocm:
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     name: Linux / x86_64 / ROCm 7.2.4
     runs-on: ubuntu-22.04
     env:
       ROCM_PATH: /opt/rocm
       KILN_ROCM_ARCHS: 'gfx90a;gfx942;gfx1100;gfx1151'
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Free disk space for the ROCm toolchain
         # GitHub-hosted runners ship ~14 GB free on /; the ROCm HIP SDK
@@ -395,10 +401,6 @@ jobs:
           /opt/rocm/bin/hipcc --version
           df -h /
 
-      - name: Rust cache
-        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-        with:
-          key: kiln-server-linux-rocm
 
       - name: Build kiln (ROCm)
         run: cargo build --release --locked --bin kiln -p kiln-server --no-default-features --features rocm --target x86_64-unknown-linux-gnu
@@ -447,13 +449,17 @@ jobs:
 
       - name: Upload artifact (non-tag)
         if: "!startsWith(github.ref, 'refs/tags/kiln-v')"
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: kiln-linux-x86_64-rocm724-unsigned
           path: target/x86_64-unknown-linux-gnu/release/kiln
           retention-days: 7
 
   windows-cuda:
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     name: Windows / x86_64 / CUDA 12.4
     # Pinned to Windows Server 2022. CUDA 12.4.1 predates Windows Server
     # 2025 and NVIDIA hasn't shipped a 12.4 installer that knows how to
@@ -473,7 +479,9 @@ jobs:
       # `msvcr*.dll` on end-user machines — a nice distribution win.
       RUSTFLAGS: '-C target-feature=+crt-static'
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install Rust stable
         run: |
@@ -511,10 +519,6 @@ jobs:
         with:
           arch: x64
 
-      - name: Rust cache
-        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-        with:
-          key: kiln-server-windows-cuda
 
       - name: Build kiln (CUDA)
         shell: cmd
@@ -627,7 +631,7 @@ jobs:
 
       - name: Upload artifact (non-tag)
         if: "!startsWith(github.ref, 'refs/tags/kiln-v')"
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: kiln-windows-x86_64-cuda124-unsigned
           path: target/x86_64-pc-windows-msvc/release/kiln.exe
@@ -641,7 +645,9 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Upload third-party license attribution
         env:

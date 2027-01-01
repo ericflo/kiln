@@ -175,7 +175,7 @@ def safe_extract_adapter_archive(archive_path, adapter_dir, adapter_name):
                 resolved = (staging / member_path).resolve()
                 if staging_root not in (resolved, *resolved.parents):
                     raise RuntimeError(f"adapter archive path escapes staging dir: {member.name}")
-            tar.extractall(staging)
+            tar.extractall(staging, filter="data")
 
         candidates = [staging]
         candidates.extend(path for path in staging.iterdir() if path.is_dir())

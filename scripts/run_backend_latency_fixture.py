@@ -7,6 +7,8 @@ import argparse
 import hashlib
 import json
 import re
+import os
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -68,12 +70,21 @@ def error_with_raw_log_tail(message: str, log_path: Path) -> FixtureRunError:
 
 
 def run_fixture_command(command: str, log_path: Path, echo: bool) -> None:
+    # Fixtures use leading environment assignments and a single executable.
+    # No shell expansion, redirection or command substitution is needed.
+    argv = shlex.split(command)
+    env = os.environ.copy()
+    while argv and re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", argv[0]):
+        name, value = argv.pop(0).split("=", 1)
+        env[name] = value
+    if not argv:
+        raise FixtureRunError("missing fixture executable")
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open("w") as log:
         process = subprocess.Popen(
-            command,
+            argv,
             cwd=ROOT,
-            shell=True,
+            env=env,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,

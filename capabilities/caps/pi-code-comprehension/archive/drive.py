@@ -33,25 +33,25 @@ KILN_REPO_ON_POD = "/workspace/kiln"
 CAP_DIR_ON_POD = f"{KILN_REPO_ON_POD}/capabilities/agentic-grpo/pi-code-comprehension"
 
 
-def sh(cmd: str, *, capture: bool = True, timeout: int = 600) -> str:
-    """Run a local shell command; return stdout (or raise CalledProcessError)."""
-    r = subprocess.run(cmd, shell=True, capture_output=capture, text=True, timeout=timeout)
+def run_local(*argv, cwd=None, timeout: int = 600) -> str:
+    """Pass each value verbatim, including the remote command."""
+    r = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, timeout=timeout)
     if r.returncode != 0:
-        raise RuntimeError(f"cmd failed ({r.returncode}): {cmd}\nstderr: {r.stderr[-800:]}\nstdout: {r.stdout[-200:]}")
+        raise RuntimeError(f"{argv[0]} failed ({r.returncode}): {r.stderr[-800:]}")
     return r.stdout
 
 
 def pod_ssh(pod: str, command: str, *, timeout: int = 600) -> str:
-    return sh(f'python3 {RP} ssh {pod} {json.dumps(command)}', timeout=timeout)
+    return run_local("python3", RP, "ssh", pod, command, timeout=timeout)
 
 
 def pod_bg(pod: str, log_path: str, command: str) -> None:
-    sh(f'python3 {RP} bg {pod} {log_path} {json.dumps(command)}', timeout=120)
+    run_local("python3", RP, "bg", pod, log_path, command, timeout=120)
 
 
 def pod_wait(pod: str, file_path: str, timeout: int = 3600) -> bool:
     try:
-        sh(f'python3 {RP} wait-file {pod} {file_path} --timeout {timeout}', timeout=timeout + 60)
+        run_local("python3", RP, "wait-file", pod, file_path, "--timeout", str(timeout), timeout=timeout + 60)
         return True
     except Exception as e:
         print(f"  WARN: wait-file failed: {e}", flush=True)
@@ -391,8 +391,9 @@ def update_in_progress_md(iter_n: int, slug: str, pod: str, eval_summary: dict, 
 
 def b2_backup(iter_n: int, kind: str, pod: str) -> None:
     try:
-        sh(f'cd {ROOT} && python3 backup_to_b2.py --iter {iter_n} --kind {kind} --pod {pod} 2>&1 | tail -3',
-           capture=False, timeout=600)
+        output = run_local("python3", "backup_to_b2.py", "--iter", str(iter_n), "--kind", kind,
+                           "--pod", pod, cwd=ROOT, timeout=600)
+        print(*output.splitlines()[-3:], sep="\n", flush=True)
     except Exception as e:
         print(f"  WARN: b2 backup failed: {e}", flush=True)
 
@@ -404,13 +405,14 @@ def git_commit_push(iter_n: int, slug: str, delta: float | None) -> None:
         msg_parts.append(f"{sign}{delta:.3f} vs baseline")
     msg = " ".join(msg_parts)
     try:
-        sh("cd /data/projects/kiln-pi-code-comprehension/kiln && "
-           "git add -A capabilities/agentic-grpo/pi-code-comprehension/capability.jsonl "
-           "capabilities/agentic-grpo/pi-code-comprehension/IN_PROGRESS.md && "
-           f"git commit -m 'cap[agentic-grpo/pi-code-comprehension]: {msg}' 2>&1 | tail -3",
-           timeout=60)
-        sh("cd /data/projects/kiln-pi-code-comprehension/kiln && git pull --rebase origin main 2>&1 | tail -3 && "
-           "git push origin main 2>&1 | tail -3", timeout=120)
+        repo = "/data/projects/kiln-pi-code-comprehension/kiln"
+        rel = "capabilities/agentic-grpo/pi-code-comprehension"
+        run_local("git", "add", "-A", f"{rel}/capability.jsonl", f"{rel}/IN_PROGRESS.md",
+                  cwd=repo, timeout=60)
+        run_local("git", "commit", "-m", f"cap[agentic-grpo/pi-code-comprehension]: {msg}",
+                  cwd=repo, timeout=60)
+        run_local("git", "pull", "--rebase", "origin", "main", cwd=repo, timeout=120)
+        run_local("git", "push", "origin", "main", cwd=repo, timeout=120)
     except Exception as e:
         print(f"  WARN: git commit/push failed: {e}", flush=True)
 
@@ -581,8 +583,7 @@ def main() -> int:
         # whole loop rather than racing through every remaining recipe logging
         # the same dead-pod error.
         try:
-            sh(f"python3 {RP} ssh {args.pod} 'echo alive' 2>&1 | tail -1",
-               timeout=20)
+            pod_ssh(args.pod, "echo alive", timeout=20)
         except Exception as e:
             print(f"  FATAL: pod {args.pod} is unreachable: {e}", flush=True)
             print(f"  Bailing out of drive loop at iter {iter_n}. Acquire a new "

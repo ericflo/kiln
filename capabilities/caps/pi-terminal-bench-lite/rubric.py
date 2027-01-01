@@ -69,9 +69,11 @@ def _outcome(workdir: str, task: dict) -> int:
         return 0
     try:
         result = subprocess.run(
-            verifier,
+            # The benchmark specifies compound shell programs. Do not inherit
+            # unrelated provider credentials from the grading service.
+            ["/bin/sh", "-c", verifier],
             cwd=str(cwd),
-            shell=True,
+            env={"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": str(cwd), "LANG": "C.UTF-8"},
             capture_output=True,
             timeout=task.get("verifier_timeout_s", 60),
         )
