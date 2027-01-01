@@ -133,13 +133,11 @@ jobs:
             --head "$GITHUB_SHA" \
             --github-output "$GITHUB_OUTPUT"
 
-      # Dependency policy can only change with manifests, the lockfile, or
-      # deny.toml. Source-only pushes skip the downloader entirely.
-      - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.0.17
-        if: steps.scope.outputs.dependency_policy == 'true'
-        with:
-          command: check
-          arguments: --all-features
+      # Woodpecker checks the lockfile and dependency policy on pushes
+      # and pull requests. Recheck the current advisories on weekly runs.
+      - name: Scheduled dependency audit
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: sh scripts/check-dependency-policy.sh
 
       - name: Free disk space for a full host-testable fallback
         if: steps.scope.outputs.full_workspace == 'true'
