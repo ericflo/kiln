@@ -6,7 +6,7 @@ when:
 
 steps:
   - name: dependency-policy
-    image: localhost:32000/epsilon-ci-rust:main-20261231103742-d05bb8726fe6@sha256:f73d15e1fcbef28f3428ab10d12a7d3a82060d947d16b87753c1c794f305f941
+    image: localhost:32000/epsilon-ci-rust:main-20270102011932-3de463d54b82@sha256:d67a03e4f2b48890e2529173629b8b4ce4bbe246aaef19acc1f6caa7a61d7400
     commands:
       - |-
         set -eu
@@ -14,6 +14,56 @@ steps:
         mkdir -p "$HOME"
         export CARGO_HOME=/tmp/cargo RUSTUP_TOOLCHAIN=1.99.1
         sh scripts/check-dependency-policy.sh
+    backend_options:
+      kubernetes:
+        resources:
+          requests: {cpu: 150m, memory: 256Mi, ephemeral-storage: 256Mi}
+          limits: {cpu: "2", memory: 3Gi, ephemeral-storage: 5Gi}
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
+          fsGroup: 1000
+          seccompProfile: {type: RuntimeDefault}
+          allowPrivilegeEscalation: false
+          capabilities: {drop: [ALL]}
+
+  - name: repository-checks
+    image: localhost:32000/epsilon-ci-buildpack:main-20270102011932-3de463d54b82@sha256:263dded41ee1bcd00c31b472aca179eb72dbd87ced535c89915bc104aaafb841
+    when:
+      - event: push
+        branch: main
+    commands:
+      - |-
+        set -eu
+        export HOME=/tmp/ci-home
+        mkdir -p "$HOME"
+        bash scripts/ci_repository_checks.sh
+    backend_options:
+      kubernetes:
+        resources:
+          requests: {cpu: 150m, memory: 256Mi, ephemeral-storage: 256Mi}
+          limits: {cpu: "2", memory: 3Gi, ephemeral-storage: 5Gi}
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
+          fsGroup: 1000
+          seccompProfile: {type: RuntimeDefault}
+          allowPrivilegeEscalation: false
+          capabilities: {drop: [ALL]}
+
+  - name: ui-contracts
+    image: localhost:32000/epsilon-ci-node22:main-20270102011932-3de463d54b82@sha256:66b2f30a1c00c83b91b5f5f23344d5426435ee342a9f6e36ee5075f1175dd5e1
+    when:
+      - event: push
+        branch: main
+    commands:
+      - |-
+        set -eu
+        node scripts/check_thinking_budget_contract.mjs
+        node scripts/check_runtime_defaults.mjs
+        node scripts/check_desktop_ui_smoke.mjs
     backend_options:
       kubernetes:
         resources:
