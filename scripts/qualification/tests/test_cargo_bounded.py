@@ -5,13 +5,33 @@ import subprocess
 import tempfile
 import time
 import unittest
+from unittest import mock
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = ROOT / "scripts" / "cargo-bounded.sh"
 QUALIFICATION_SCRIPT = ROOT / "scripts" / "qualification" / "cargo-test-bounded.sh"
+
+
 class BoundedCargoTests(unittest.TestCase):
+    def setUp(self) -> None:
+        # These tests check preflight failures and the argv of a simulated
+        # service. Never invoke the host's service manager, network tools or
+        # compiler. Individual launch tests put their recorders first in PATH.
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        tools = Path(directory.name)
+        for name in ("systemctl", "systemd-run", "ip", "cargo"):
+            stub = tools / name
+            stub.write_text("#!/bin/sh\necho unexpected launch >&2\nexit 97\n", encoding="utf-8")
+            stub.chmod(0o700)
+        path = f"{tools}{os.pathsep}{os.environ['PATH']}"
+        patch = mock.patch.dict(os.environ, {"PATH": path})
+        patch.start()
+        self.addCleanup(patch.stop)
+        os.environ.pop("CARGO", None)
+
     def test_help_is_side_effect_free(self) -> None:
         completed = subprocess.run(
             [str(SCRIPT), "--help"],

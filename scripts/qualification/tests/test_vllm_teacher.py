@@ -2013,6 +2013,9 @@ class ProcessSupervisionTests(unittest.TestCase):
 class MainTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
+        # An arbitrary container UID may have no passwd entry. Resolve the
+        # default snapshot and cache roots inside this test's private home.
+        self.clean_env = {"HOME": self.tmp.name}
         self.manifest = Path(self.tmp.name) / "input.json"
         self.manifest.write_text(json.dumps(_manifest()))
         self.model = Path(self.tmp.name) / "model"
@@ -2078,7 +2081,7 @@ class MainTests(unittest.TestCase):
 
     def test_manifest_only_is_dependency_free_json(self) -> None:
         stdout = io.StringIO()
-        with mock.patch.dict(os.environ, {}, clear=True), mock.patch.object(
+        with mock.patch.dict(os.environ, self.clean_env, clear=True), mock.patch.object(
             vllm_teacher, "_load_tokenizer_contract", side_effect=AssertionError("not called")
         ), contextlib.redirect_stdout(stdout):
             code = vllm_teacher.main([*self._common(), "--manifest-only"])
@@ -2103,7 +2106,7 @@ class MainTests(unittest.TestCase):
             "--host=127.0.0.1",
             "--api-key=secret",
         ]
-        with mock.patch.dict(os.environ, {}, clear=True), contextlib.redirect_stdout(stdout):
+        with mock.patch.dict(os.environ, self.clean_env, clear=True), contextlib.redirect_stdout(stdout):
             code = vllm_teacher.main(args)
         self.assertEqual(code, 0)
         output = json.loads(stdout.getvalue())
@@ -2113,7 +2116,7 @@ class MainTests(unittest.TestCase):
 
     def test_manifest_cannot_launch_and_conflicting_adapter_fails(self) -> None:
         stderr = io.StringIO()
-        with mock.patch.dict(os.environ, {}, clear=True), contextlib.redirect_stderr(stderr):
+        with mock.patch.dict(os.environ, self.clean_env, clear=True), contextlib.redirect_stderr(stderr):
             code = vllm_teacher.main(self._common())
         self.assertEqual(code, 2)
         self.assertIn("forbidden for a real launch", stderr.getvalue())
@@ -2121,7 +2124,7 @@ class MainTests(unittest.TestCase):
         adapter = Path(self.tmp.name) / "adapter"
         adapter.mkdir()
         stderr = io.StringIO()
-        with mock.patch.dict(os.environ, {}, clear=True), contextlib.redirect_stderr(stderr):
+        with mock.patch.dict(os.environ, self.clean_env, clear=True), contextlib.redirect_stderr(stderr):
             code = vllm_teacher.main(
                 [*self._common(), "--adapter-path", str(adapter), "--manifest-only"]
             )
@@ -2202,7 +2205,7 @@ class MainTests(unittest.TestCase):
             "--",
             "--api-key=$(touch /tmp/must-not-run)",
         ]
-        with mock.patch.dict(os.environ, {}, clear=True), mock.patch.object(
+        with mock.patch.dict(os.environ, self.clean_env, clear=True), mock.patch.object(
             vllm_teacher, "_identity_inputs", side_effect=fake_inputs
         ), mock.patch.object(
             vllm_teacher, "run_vllm_child", side_effect=fake_run
@@ -2245,7 +2248,7 @@ class MainTests(unittest.TestCase):
             vllm_teacher,
             "create_immutable_snapshot",
             side_effect=AssertionError("must not stage"),
-        ), mock.patch.dict(os.environ, {}, clear=True), contextlib.redirect_stderr(stderr):
+        ), mock.patch.dict(os.environ, self.clean_env, clear=True), contextlib.redirect_stderr(stderr):
             code = vllm_teacher.main(
                 [
                     "--model-path",
