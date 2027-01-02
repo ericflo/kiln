@@ -5,12 +5,17 @@ name: Qualification contract diagnostic
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     name: Portable qualification evidence
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - run: python3 scripts/check_runtime_env_contract.py --check
       - run: python3 scripts/check_source_parsing_tests.py
       - name: Validate tooling and receipts

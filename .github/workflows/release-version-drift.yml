@@ -5,12 +5,17 @@ name: Release version diagnostic
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   check:
     name: Check user-facing release examples
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - run: node scripts/check_thinking_budget_contract.mjs
       - run: node scripts/check_runtime_defaults.mjs
       - run: python3 scripts/check_release_versions.py

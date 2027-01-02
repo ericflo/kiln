@@ -22,6 +22,9 @@ env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ericflo/kiln-server
 
+permissions:
+  contents: read
+
 jobs:
   docker-server:
     name: Build and push kiln-server image

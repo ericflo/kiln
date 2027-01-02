@@ -10,6 +10,9 @@ env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ericflo/kiln-runpod
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest

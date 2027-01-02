@@ -30,12 +30,17 @@ on:
       - '.github/workflows/ui-smoke.yml'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   ui-smoke:
     name: Dashboard smoke (headless Chrome)
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Check thinking-budget schema and documentation
         run: node scripts/check_thinking_budget_contract.mjs
