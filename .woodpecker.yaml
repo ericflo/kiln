@@ -38,6 +38,9 @@ steps:
         set -eu
         export HOME=/tmp/ci-home
         mkdir -p "$HOME"
+        # The clone step owns this checkout. Trust only this job's working directory.
+        git config --global --add safe.directory "$PWD"
+        umask 022
         bash scripts/ci_repository_checks.sh
     backend_options:
       kubernetes:
