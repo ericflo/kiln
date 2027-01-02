@@ -3,7 +3,8 @@
    Headless Chromium + ImageMagick, file:// URL, no GPU pod required.
    Each PNG source is followed by 720/1440/2880 WebP delivery variants. */
 
-import puppeteer from "./docs-site/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js";
+import { createRequire } from "node:module";
+const { default: puppeteer } = createRequire(new URL("./docs-site/package.json", import.meta.url))("puppeteer-core");
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { mkdir, readFile } from "node:fs/promises";
