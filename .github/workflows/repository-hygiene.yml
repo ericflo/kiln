@@ -1,7 +1,11 @@
 name: Repository checks
 
 on:
+  # Woodpecker runs the full repository and qualification checks on main.
+  # Preserve non-main pushes, tags, PRs and manual troubleshooting here.
   push:
+    branches-ignore: [main]
+    tags: ['**']
   pull_request:
   workflow_dispatch:
 
